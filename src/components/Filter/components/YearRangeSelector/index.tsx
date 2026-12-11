@@ -1,64 +1,42 @@
 import {SelectContainer} from "./styles.ts";
-import React, {useState} from "react";
-import {Label, Select} from "../../styles.ts";
+import {Select} from "../../styles.ts";
+import {Label} from "../../styles.ts";
 
 type YearRangeSelectorProps = {
     label: string;
-    handleSelectedChange: (selectedStartYear: string, selectedEndYear: string) => void;
+    startYear: string;
+    endYear: string;
+    onChange: (startYear: string, endYear: string) => void;
 }
 
-export const YearRangeSelector = ({ label, handleSelectedChange }: YearRangeSelectorProps) => {
+const FIRST_YEAR = 1900;
 
-    const [inputStartYear, setInputStartYear] = useState<string>("");
-    const [inputEndYear, setInputEndYear] = useState<string>("");
+export const YearRangeSelector = ({ label, startYear, endYear, onChange }: YearRangeSelectorProps) => {
     const currentYear = new Date().getFullYear();
-    const years = Array.from({ length: currentYear - 1900 + 1 }, (_, index) => 1900 + index);
+    const years = Array.from({ length: currentYear - FIRST_YEAR + 1 }, (_, index) => currentYear - index);
 
-    const handleChange = (event: React.MouseEvent<HTMLSelectElement>) => {
-        event.preventDefault();
-        handleSelectedChange(inputStartYear, inputEndYear);
-    }
+    // o ano final nunca fica antes do inicial
+    const handleStart = (value: string) => {
+        const end = endYear && value && Number(endYear) < Number(value) ? value : endYear;
+        onChange(value, end);
+    };
 
     return (
-        <Label>
-            {label}
-
+        <Label as="fieldset" style={{ border: 0, padding: 0, margin: 0 }}>
+            <legend style={{ padding: 0, marginBottom: '.8rem' }}>{label}</legend>
             <SelectContainer>
-                <Select
-                    value={inputStartYear ?? ""}
-                    onChange={(e) => setInputStartYear(e.target.value)}
-                    aria-label={label}
-                    aria-describedby={`${label}-help`}
-                >
-                    <option value="">Selecione o ano inicial</option>
-                    {years.map((year) => (
-                        <option key={year} value={year}>
-                            {year}
-                        </option>
-                    ))}
+                <Select aria-label="Ano inicial" value={startYear} onChange={(e) => handleStart(e.target.value)}>
+                    <option value="">De</option>
+                    {years.map((year) => <option key={year} value={year}>{year}</option>)}
                 </Select>
-                <span id={`${label}-help`} style={{display: "none"}}>
-                    Selecione um {label} para filtrar os filmes.
-                </span>
-                a
-                <Select
-                    value={inputEndYear ?? ""}
-                    onChange={(e) => setInputEndYear(e.target.value)}
-                    onMouseOutCapture={(e) => handleChange(e)}
-                    aria-label={label}
-                    aria-describedby={`${label}-help`}
-                >
-                    <option value="">Selecione o ano final</option>
-                    {years.map((year) => (
-                        <option key={year} value={year}>
-                            {year}
-                        </option>
-                    ))}
+                <span aria-hidden="true">a</span>
+                <Select aria-label="Ano final" value={endYear} onChange={(e) => onChange(startYear, e.target.value)}>
+                    <option value="">Até</option>
+                    {years
+                        .filter((year) => !startYear || year >= Number(startYear))
+                        .map((year) => <option key={year} value={year}>{year}</option>)}
                 </Select>
-                <span id={`${label}-help`} style={{display: "none"}}>
-                    Selecione um {label} para filtrar os filmes.
-                </span>
             </SelectContainer>
         </Label>
-    )
-}
+    );
+};

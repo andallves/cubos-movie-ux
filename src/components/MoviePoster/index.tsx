@@ -1,42 +1,44 @@
 import {ContainerPoster, ContainerTitle, PosterGender, PosterTitle, RatingContainer} from "./styles.ts";
 import {useState} from "react";
 import {PieRating} from "../PieRating";
-import {useNavigate} from "react-router-dom";
+import {Link} from "react-router-dom";
+import {imageUrl} from "../../utils/api.ts";
+import fallbackPoster from '../../assets/backgropund-krists-luhaers-unsplash.png';
 
 type MoviePosterProps = {
     id: number;
     title: string;
     nameGenres: Array<string>;
-    imageUrl: string;
+    imageUrl: string | null;
     porcentRating: number;
 }
 
-const BASE_URL =  'https://image.tmdb.org/t/p/w500';
-
-export const MoviePoster = ({ id, title, nameGenres, imageUrl, porcentRating }: MoviePosterProps) => {
+export const MoviePoster = ({ id, title, nameGenres, imageUrl: posterPath, porcentRating }: MoviePosterProps) => {
     const [showDetails, setShowDetails] = useState<boolean>(false);
-    const navigate = useNavigate();
-
+    const genres = nameGenres.join(', ');
 
     return (
         <ContainerPoster
-            $imageUrl={`${BASE_URL}${imageUrl}`}
+            as={Link}
+            to={`/movie/${id}`}
+            aria-label={`${title}${genres ? `, ${genres}` : ''}, avaliação ${porcentRating}%`}
+            $imageUrl={imageUrl(posterPath) ?? fallbackPoster}
             onMouseEnter={() => setShowDetails(true)}
             onMouseLeave={() => setShowDetails(false)}
-            onClick={() => navigate(`/movie/${id}`)}
+            onFocus={() => setShowDetails(true)}
+            onBlur={() => setShowDetails(false)}
+            style={{ textDecoration: 'none' }}
         >
             {showDetails && (
-                <RatingContainer>
+                <RatingContainer aria-hidden="true">
                     <PieRating colour={'#FFE000'} percentage={porcentRating}></PieRating>
                 </RatingContainer>
             )}
 
-            <ContainerTitle>
-                <PosterTitle>{ title }</PosterTitle>
-                <PosterGender>
-                    {showDetails && nameGenres.map((nameGenre: string) => `${nameGenre}, `)}
-                </PosterGender>
+            <ContainerTitle aria-hidden="true">
+                <PosterTitle>{title}</PosterTitle>
+                {showDetails && genres && <PosterGender>{genres}</PosterGender>}
             </ContainerTitle>
         </ContainerPoster>
-    )
-}
+    );
+};

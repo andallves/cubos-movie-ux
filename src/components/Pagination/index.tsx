@@ -1,6 +1,7 @@
 import {Button, PaginationContainer, Text} from "./styles.ts";
 import {ArrowIcon} from "../ArrowIcon";
 import {useEffect, useState} from "react";
+import {clampTotalPages, getPaginationItems} from "../../utils/pagination.ts";
 
 interface PaginationProps {
     currentPage: number;
@@ -8,80 +9,67 @@ interface PaginationProps {
     handlePageChange: (page: number) => void,
 }
 
+const MOBILE_QUERY = '(max-width: 768px)';
+
+const isMobileScreen = () =>
+    typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia(MOBILE_QUERY).matches;
+
 export const Pagination = ({ currentPage, totalPages, handlePageChange }: PaginationProps) => {
-
-    const pageChange = (pageNumber: number) => {
-        handlePageChange(pageNumber);
-    }
-
-    const isActiveButtonPagination = (currentPage: number, index: number): boolean => {
-        return currentPage === index + 1;
-    }
-
-    const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
+    const [isMobile, setIsMobile] = useState(isMobileScreen);
 
     useEffect(() => {
-        const handleResize = () => {
-            setIsMobile(window.innerWidth <= 768);
-        };
-
+        const handleResize = () => setIsMobile(isMobileScreen());
         window.addEventListener('resize', handleResize);
-        console.log(window.innerWidth)
         return () => window.removeEventListener('resize', handleResize);
     }, []);
 
-    const getPaginationNumbers = () => {
-        if (isMobile) {
-            if (currentPage <= 3) {
-                return [1, 2, 3, '...', totalPages];
-            } else if (currentPage >= totalPages - 2) {
-                return [1, '...', totalPages - 2, totalPages - 1, totalPages];
-            } else {
-                return [ currentPage - 1, currentPage, currentPage + 1, '...', totalPages];
-            }
-        } else {
-            if (totalPages <= 7) {
-                return Array.from({ length: totalPages }, (_, i) => i + 1);
-            } else if (currentPage <= 4) {
-                return [1, 2, 3, 4, 5, '...', totalPages];
-            } else if (currentPage >= totalPages - 3) {
-                return [1, '...', totalPages - 4, totalPages - 3, totalPages - 2, totalPages - 1, totalPages];
-            } else {
-                return [1, '...', currentPage - 1, currentPage, currentPage + 1, '...', totalPages];
-            }
-        }
+    const total = clampTotalPages(totalPages);
+    if (total <= 1) return null;
+
+    const goTo = (page: number) => {
+        if (page < 1 || page > total || page === currentPage) return;
+        handlePageChange(page);
     };
 
     return (
-
-        <PaginationContainer>
+        <PaginationContainer as="nav" aria-label="Paginação">
             <Button
-                onClick={() => handlePageChange(currentPage - 1)}
-                disabled={currentPage === 1 }
+                type="button"
+                onClick={() => goTo(currentPage - 1)}
+                disabled={currentPage <= 1}
+                aria-label="Página anterior"
             >
-                <ArrowIcon $active={currentPage === 1 }/>
+                <ArrowIcon $active={currentPage <= 1} />
             </Button>
 
-            {getPaginationNumbers().map((number, index) => (
-                <Button
-                    key={index}
-                    onClick={() => typeof(number) !== 'string' && pageChange(number)}
-                    style={{
-                        fontWeight: currentPage === index + 1 ? "bold" : "normal",
-                    }}
-                    $active={number === currentPage}
-                    disabled={number === '...' || number === currentPage}
-                >
-                    <Text $active={isActiveButtonPagination(currentPage, index)}>{number}</Text>
-                </Button>
-            ))}
+            {getPaginationItems(currentPage, total, isMobile ? 0 : 1).map((item) =>
+                typeof item === 'number' ? (
+                    <Button
+                        type="button"
+                        key={item}
+                        onClick={() => goTo(item)}
+                        $active={item === currentPage}
+                        aria-current={item === currentPage ? 'page' : undefined}
+                        aria-label={`Página ${item}`}
+                        style={{ fontWeight: item === currentPage ? 'bold' : 'normal' }}
+                    >
+                        <Text $active={item === currentPage}>{item}</Text>
+                    </Button>
+                ) : (
+                    <Button type="button" key={item} disabled aria-hidden="true" tabIndex={-1}>
+                        <Text $active={false}>…</Text>
+                    </Button>
+                )
+            )}
 
             <Button
-                onClick={() => handlePageChange(currentPage + 1)}
-                disabled={currentPage === totalPages}
+                type="button"
+                onClick={() => goTo(currentPage + 1)}
+                disabled={currentPage >= total}
+                aria-label="Próxima página"
             >
-                <ArrowIcon isLeft={true} $active={currentPage === totalPages }/>
+                <ArrowIcon isLeft={true} $active={currentPage >= total} />
             </Button>
         </PaginationContainer>
-    )
-}
+    );
+};

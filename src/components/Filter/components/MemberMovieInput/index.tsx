@@ -1,32 +1,20 @@
-import React, {useState} from "react";
 import {Input, Label} from "../../styles.ts";
 
 type MemberMovieInputProps = {
     label: string;
-    defaultValue: string;
+    value: string;
     placeholder: string;
-    handleSelectedChange: (value: string) => void;
+    onChange: (value: string) => void;
 }
 
-export const MemberMovieInput = ({ label, defaultValue, placeholder, handleSelectedChange }: MemberMovieInputProps) => {
-
-    const [inputValue, setInputValue] = useState<string>(defaultValue);
-
-    const handleChange = (event: React.MouseEvent<HTMLInputElement>) => {
-        event.preventDefault();
-        handleSelectedChange(inputValue);
-    }
-
-    return (
-        <Label>
-            {label}
-            <Input
-                type="text"
-                value={inputValue}
-                onChange={(e) => setInputValue(e.target.value)}
-                onMouseOutCapture={(e) => handleChange(e)}
-                placeholder={placeholder}
-            />
-        </Label>
-    );
-}
+export const MemberMovieInput = ({ label, value, placeholder, onChange }: MemberMovieInputProps) => (
+    <Label>
+        {label}
+        <Input
+            type="text"
+            value={value}
+            onChange={(e) => onChange(e.target.value)}
+            placeholder={placeholder}
+        />
+    </Label>
+);

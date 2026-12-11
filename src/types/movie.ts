@@ -5,8 +5,8 @@ export type Movie = {
     title: string;
     original_language: string;
     original_title: string;
-    poster_path: string;
-    backdrop_path: string;
+    poster_path: string | null;
+    backdrop_path: string | null;
     overview: string;
     release_date: string;
     vote_average: number;

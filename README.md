@@ -9,7 +9,8 @@ O **Cubos Movies** é uma aplicação web que permite aos usuários explorar inf
 ## Funcionalidades
 
 - **Listagem de Filmes Populares**: Exibe uma lista de filmes populares obtidos de uma API.
-- **Busca de Filmes**: Permite que os usuários busquem filmes por título.
+- **Busca de Filmes**: Busca por título enquanto você digita (com espera de 400 ms para não sobrecarregar a API), com paginação dos resultados.
+- **Filtros**: Gênero, classificação etária, ano, nota, duração, idioma, popularidade, diretor, elenco, plataforma de streaming e país de origem.
 - **Detalhes do Filme**: Ao clicar em um filme, o usuário é direcionado para uma página com detalhes completos sobre o filme.
 - **Design Responsivo**: A página é totalmente responsiva, garantindo uma boa experiência em dispositivos móveis, tablets e desktops.
 
@@ -27,21 +28,28 @@ O **Cubos Movies** é uma aplicação web que permite aos usuários explorar inf
 
 ## Como Executar o Projeto
 
-1. **Clone o repositório**:
+1. **Clone o repositório e instale as dependências**:
    ```bash
-   git clone https://github.com/andallves/cubos-movies.git
-   
-2. **Navegue até o diretório**:
+   git clone https://github.com/andallves/cubos-movie-ux.git
+   cd cubos-movie-ux
+   npm install
+   ```
+
+2. **Configure a chave da API do TMDB**: copie o `.env.example` para `.env` e preencha a chave
+   (gerada em https://www.themoviedb.org/settings/api). O `.env` não vai para o repositório.
    ```bash
-   cd cubos-movies
+   cp .env.example .env
+   ```
 
-3. **Instale as dependências**:
-    ```bash
-    npm install
-
-4. **Execute o projeto**:
+3. **Execute o projeto**:
    ```bash
    npm run dev
+   ```
+
+4. **Rode os testes unitários** (Vitest + Testing Library):
+   ```bash
+   npm test
+   ```
 
 ## Estrutura do projeto
 ```
@@ -50,14 +58,16 @@ cubos-movies/
 │   ├── assets/          # Imagens, fontes e outros arquivos estáticos
 │   ├── components/      # Componentes reutilizáveis da aplicação
 │   ├── enums/           # Definições de enums TypeScript
+│   ├── hooks/           # Hooks reutilizáveis (ex.: debounce da busca)
 │   ├── routes/          # Configuração das rotas da aplicação
 │   │   ├── index.tsx    # Definição principal das rotas
 │   ├── services/        # Serviços para chamadas de API e lógica de negócio
 │   ├── styles/          # Arquivos de estilização global (CSS, SCSS, etc.)
+│   ├── test/            # Configuração e utilitários dos testes
 │   ├── templates/       # Layouts e templates reutilizáveis
 │   ├── types/           # Definições de tipos TypeScript
 │   ├── utils/           # Funções utilitárias e helpers
-│   ├── App.ts           # Entrada principal da aplicação (TS)
+│   ├── App.styles.ts    # Estilos do layout principal
 │   ├── App.tsx          # Componente raiz da aplicação
 │   ├── main.tsx         # Ponto de entrada do React
 │   ├── vite-env.d.ts    # Definições de ambiente do Vite

@@ -152,3 +152,24 @@ export const ButtonFilter = styled.button<{$isLoading: boolean}>`
         height: 70%;
     }
 `;
+export const ButtonReset = styled.button`
+    align-self: stretch;
+    min-height: 4.4rem;
+    padding: 1rem 2rem;
+    border: 1px solid #8E4EC6;
+    border-radius: 2px;
+    background: transparent;
+    color: white;
+    font-size: 1.6rem;
+    font-weight: bold;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+        background: rgba(142, 78, 198, 0.2);
+    }
+
+    &:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+`;
