@@ -16,8 +16,8 @@ import {YouTubeVideo} from "../Video";
 import {movieCustomDataService} from "../../services/movieCustomDataService/movieCustomDataService.ts";
 import {Commet} from "react-loading-indicators";
 import {ContainerLoading} from "../MovieList/styles.ts";
+import {imageUrl} from "../../utils/api.ts";
 
-const BASE_URL =  'https://image.tmdb.org/t/p';
 
 export const MovieDetails = () => {
     const { id } = useParams<{ id: string }>(); // Obtém o ID da URL
@@ -30,7 +30,10 @@ export const MovieDetails = () => {
         setIsLoading(true);
         const fetchMovieDetails = async () => {
             try {
-                if (!id) return;
+                if (!id) {
+                    setMovie(null);
+                    return;
+                }
                 const response = await movieQueryService.getMovieDetails(id);
 
                 if (!response) return;
@@ -67,13 +70,15 @@ export const MovieDetails = () => {
     return (
         <>
             <MovieDetailsContainer
-                $imageUrl={`${BASE_URL}/w1280${movie.backdrop_path}`}
-                role="main"
+                $imageUrl={imageUrl(movie.backdrop_path, 'w1280') ?? ''}
+                
                 aria-labelledby={'movie-title'}
             >
-                <MoviePosterContainer
-                    src={`${BASE_URL}/w500${movie.poster_path}`}
-                    alt={`Poster do filme ${movie.title}`}/>
+                {movie.poster_path && (
+                    <MoviePosterContainer
+                        src={imageUrl(movie.poster_path) ?? ''}
+                        alt={`Pôster do filme ${movie.title}`}/>
+                )}
                 <MoviesInfoContainer>
                     <MovieHeaderContainer>
                         <TitleContainer aria-labelledby={'movie-title movie-original-title'}>
@@ -84,11 +89,11 @@ export const MovieDetails = () => {
                         <RatingContainer>
                             <InfoBox aria-label={'Popularidade'}>
                                 <InfoTitle id={'popularity-value'}>Popularidade</InfoTitle>
-                                <InfoText aria-labelledby={'popularity-value'}>{movie.popularity}</InfoText>
+                                <InfoText aria-labelledby={'popularity-value'}>{Math.round(movie.popularity)}</InfoText>
                             </InfoBox>
                             <InfoBox aria-label={'Números de votos'}>
                                 <InfoTitle id={'vote-count-value'}>Votos</InfoTitle>
-                                <InfoText aria-labelledby={'vote-count-value'}>{movie.vote_count}</InfoText>
+                                <InfoText aria-labelledby={'vote-count-value'}>{movie.vote_count.toLocaleString('pt-BR')}</InfoText>
                             </InfoBox>
                             <InfoBox isIcon={true} aria-label={'Avaliação'}>
                                 <PieRating colour={'yellow'} percentage={movie.vote_porcent} isSmall={true} />
@@ -98,10 +103,10 @@ export const MovieDetails = () => {
                     <MoviesInfoDivContainer>
                         <MoviesInfoDiv>
                             <OverviewContainer role={'region'} aria-labelledby={'overview-title'}>
-                                <OverviewText id={'overview-title'}>sinopse</OverviewText>
-                                <Overview>{movie.overview}</Overview>
+                                <OverviewText id={'overview-title'}>Sinopse</OverviewText>
+                                <Overview>{movie.overview || 'Sinopse não disponível em português.'}</Overview>
                             </OverviewContainer>
-                            <GenreContainer role={'region'} aria-labelledby={'genro-title'}>
+                            <GenreContainer role={'region'} aria-labelledby={'genre-title'}>
                                 <GenreTitle id={'genre-title'}>Gêneros</GenreTitle>
                                 <GenreTagContainer role={'list'}>
                                 {movie.genres.map(genre => (
@@ -136,7 +141,7 @@ export const MovieDetails = () => {
                             <InfoContainer>
                                 <InfoBox aria-label={'Orçamento do filme'}>
                                     <InfoTitle>Orçamento</InfoTitle>
-                                    <InfoText aria-describedby={''}>{movie.budget}</InfoText>
+                                    <InfoText>{movie.budget}</InfoText>
                                 </InfoBox>
                                 <InfoBox aria-label={"Receita do filme"}>
                                     <InfoTitle id={'revenue-value'}>Receita</InfoTitle>
@@ -151,9 +156,9 @@ export const MovieDetails = () => {
                     </MoviesInfoDivContainer>
                 </MoviesInfoContainer>
             </MovieDetailsContainer>
-            <VideoContainer role="section" aria-labelledby="trailer-title">
+            <VideoContainer as="section" aria-labelledby="trailer-title">
                 <h2 id="trailer-title">Trailer</h2>
-                <YouTubeVideo id={movie.id} />
+                <YouTubeVideo id={movie.id} title={`Trailer de ${movie.title}`} />
             </VideoContainer>
         </>
     );

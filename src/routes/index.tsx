@@ -3,7 +3,7 @@ import App from "../App.tsx";
 import {MovieDetails} from "../components/MovieDetails";
 import {Navbar} from "../templates/layout/Navbar";
 import {Footer} from "../templates/layout/Footer";
-import {BackgroundContainer, Content} from "../App.ts";
+import {BackgroundContainer, Content} from "../App.styles.ts";
 import {Background} from "../components/Background";
 
 export const AppRoutes = () => {

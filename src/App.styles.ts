@@ -30,3 +30,11 @@ export const Content = styled.div`
   color: white;
   text-align: center;
 `;
+export const StatusMessage = styled.p`
+    margin: 4rem auto;
+    padding: 0 1.6rem;
+    max-width: 60rem;
+    font-size: 1.6rem;
+    text-align: center;
+    color: #eeeef0;
+`;

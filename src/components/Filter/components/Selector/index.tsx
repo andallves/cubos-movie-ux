@@ -1,38 +1,23 @@
-import React, {useState} from "react";
 import {SelectorValuesOptions} from "../../../../types/filter.ts";
 import {Label, Select} from "../../styles.ts";
 
 type SelectorProps = {
     label: string;
-    defaultValue: string;
+    value: string;
     options: SelectorValuesOptions[];
     placeholder: string;
-    handleSelectedChange: (value: string) => void;
+    onChange: (value: string) => void;
 }
 
-export const Selector = ({ label, defaultValue, options, placeholder, handleSelectedChange }: SelectorProps) => {
-    const [selectedInput, setSelectedInput] = useState<string>(defaultValue);
-
-    const handleChange = (event: React.MouseEvent<HTMLSelectElement>) => {
-        event.preventDefault();
-        handleSelectedChange(selectedInput);
-    }
-    return (
-        <Label>
-            {label}
-            <Select
-                value={selectedInput}
-                onChange={(e) => setSelectedInput(e.target.value)}
-                onMouseOutCapture={(e) => handleChange(e)}
-                aria-label={label}
-                aria-describedby={`${label}-help`}
-            >
-                <option value="">{placeholder}</option>
-                {options.map(o => <option value={o.id} key={o.id}>{o.name}</option>)}
-            </Select>
-            <span id={`${label}-help`} style={{display: "none"}}>
-                Selecione um {label} para filtrar os filmes.
-            </span>
-        </Label>
-    );
-}
+/** Lista de opções controlada: avisa o filtro a cada mudança (mouse, teclado ou toque) */
+export const Selector = ({ label, value, options, placeholder, onChange }: SelectorProps) => (
+    <Label>
+        {label}
+        <Select value={value} onChange={(e) => onChange(e.target.value)}>
+            <option value="">{placeholder}</option>
+            {options.map((option) => (
+                <option value={option.id} key={option.id}>{option.name}</option>
+            ))}
+        </Select>
+    </Label>
+);

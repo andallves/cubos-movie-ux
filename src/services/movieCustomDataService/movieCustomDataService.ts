@@ -8,21 +8,24 @@ export const movieCustomDataService: IMovieCustomDataService = {
     },
 
     formatData(data: string): string {
+        if (!data || !/^\d{4}-\d{2}-\d{2}$/.test(data)) return "Não informada";
         const [ano, mes, dia] = data.split("-");
         return `${dia}/${mes}/${ano}`;
     },
 
     formatNumber(number: number): string {
-        if (number >= 1e6) {
-            return `${(number / 1e6).toFixed(2)}M`;
-        } else if (number >= 1e3) {
-            return `${(number / 1e3).toFixed(2)}K`;
-        }
-        return number.toString();
+        if (!Number.isFinite(number) || number === 0) return "Não informado";
+        const sign = number < 0 ? "-" : "";
+        const abs = Math.abs(number);
+        if (abs >= 1e9) return `${sign}$${(abs / 1e9).toFixed(2)}B`;
+        if (abs >= 1e6) return `${sign}$${(abs / 1e6).toFixed(2)}M`;
+        if (abs >= 1e3) return `${sign}$${(abs / 1e3).toFixed(2)}K`;
+        return `${sign}$${abs}`;
     },
 
     formatPorcentageMovieRating(voteAverage: number): number {
-        return  Math.round(voteAverage * 10);
+        if (!Number.isFinite(voteAverage)) return 0;
+        return Math.min(100, Math.max(0, Math.round(voteAverage * 10)));
     },
 
     formatStatusToPortugues(status: string): string {
@@ -39,6 +42,7 @@ export const movieCustomDataService: IMovieCustomDataService = {
     },
 
     formatTime(timeInMinutes: number): string {
+        if (!timeInMinutes || timeInMinutes < 0) return "Não informada";
         const hours = Math.floor(timeInMinutes / 60);
         const restMinutes = timeInMinutes % 60;
 
